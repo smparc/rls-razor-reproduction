@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RL's Razor reproduction</title>
+<meta name="claude:search" content="A research reproduction report for the paper RL's Razor, which claims reinforcement learning forgets less than supervised fine-tuning. It scores each of the paper's claims as strong, partial or not reproduced, answers three follow-up questions on self-generated data, label noise and data mixing, and shows the figures and confidence intervals behind each verdict. Laid out like a scientific plate with figures, tables and short findings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research reproduction report, read by an ML researcher deciding what holds up
+   IDEA a scientific plate: verdict tally first, then each figure with its numbers beside it
+   PICTURE the verdict tally (strong / partial / not reproduced) with every claim named in its column
+   COLOUR white ground, ink #10131a, prussian #0b4f8a for reproduced, carmine #c1121f for not reproduced
+   TYPE Literata 700 display + Literata text
+   LAYOUT title and finding across the top, tally plate beneath; sections stack figure then evidence */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mute:light-dark(#555b66,#a3a9b5);--rule:light-dark(#dfe2e8,#2a2f39);--pr:light-dark(#0b4f8a,#6aa8e8);--prt:light-dark(#e8f0f8,#16263a);--ca:light-dark(#c1121f,#ff6b74);--cat:light-dark(#fbe9ea,#3a1a1d);--pa:light-dark(#6b5a12,#e0c766);--pat:light-dark(#f7f1dc,#2f2a16);--panel:light-dark(#f6f7f9,#161a21)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance;max-width:24ch}
+h2{font-weight:700;font-size:clamp(24px,2.8vw,32px);line-height:1.15;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:600;font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+.dek{font-size:19px;color:var(--mute);max-width:66ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+a{color:var(--pr)}
+header.band{border-bottom:1px solid var(--rule);padding-bottom:28px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);margin-top:26px}
+.col{padding:18px 20px 20px;border-right:1px solid var(--rule)}
+.col:last-child{border-right:0}
+.col.s{background:var(--prt)}.col.p{background:var(--pat)}.col.n{background:var(--cat)}
+.big{font-size:clamp(44px,6vw,68px);font-weight:700;line-height:1;display:block}
+.col.s .big{color:var(--pr)}.col.p .big{color:var(--pa)}.col.n .big{color:var(--ca)}
+.lab{font-weight:600;font-size:17px;display:block;margin:6px 0 10px}
+.col ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45}
+.col li{margin-bottom:6px}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px;white-space:nowrap;background:var(--bg)}
+.nav a{flex:none;text-decoration:none;color:var(--ink)}
+.nav a:hover{color:var(--pr)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+section.band{border-bottom:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v{display:inline-block;padding:1px 9px;border-radius:3px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.v.s{background:var(--pr);color:#fff}.v.p{background:var(--pat);color:var(--pa);border:1px solid currentColor}.v.n{background:var(--ca);color:#fff}
+.pair{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+.pair.wide{grid-template-columns:minmax(0,1fr)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:4px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}
+.q{border-left:3px solid var(--pr);padding:4px 0 4px 18px;margin:22px 0}
+.q h3{margin-top:0}
+.ans{font-weight:600}
+.note{background:var(--panel);border:1px solid var(--rule);padding:14px 18px;border-radius:4px;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+code{font-size:14px;overflow-wrap:anywhere}
+details{margin:12px 0}
+details>summary{cursor:pointer;color:var(--pr);font-weight:600;font-size:15px}
+details dl{margin:8px 0 0;font-size:15px}
+details dt{font-weight:600;margin-top:8px}
+details dd{margin:2px 0 0}
+@media(max-width:860px){.pair,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tally{grid-template-columns:minmax(0,1fr)}.col{border-right:0;border-bottom:1px solid var(--rule)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px;flex:none;max-width:40%}.stack td.n{white-space:normal}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>RL forgets less than SFT at 0.5B scale, on math and on the paper's chemistry task, and the evidence points to on-policy data as the reason. The paper's KL explanation holds only in part.</h1>
+<p class="dek">A small-scale reproduction of <a href="https://arxiv.org/abs/2509.04259">RL's Razor</a>. Qwen2.5-0.5B-Instruct was fine-tuned with GRPO, SFT and the paper's ablations on GSM8K (99 checkpoints) and on the paper's science Q&amp;A task, SciKnowEval Chemistry L3 (38 checkpoints). Forgetting was measured on the paper's six benchmarks. The paper's ParityMNIST toy was rerun on five base models: four seeds of a base matched to the paper's, and one fully trained. All intervals are paired-bootstrap 95% CIs.</p>
+<div class="tally" role="figure" aria-label="Reproduction verdicts">
+<div class="col s"><span class="big">5</span><span class="lab">Strong</span><ul>
+<li>Fig. 2: RL forgets less than SFT at matched accuracy (math, two seeds; chemistry, two seeds)</li>
+<li>Fig. 4: on-policy 1-0 REINFORCE forgets like GRPO (math and chemistry)</li>
+<li>Fig. 7: RL keeps representations closer to base (both tasks; on chemistry, matched gaps of 0.22–0.26 in two seeds vs the paper's 0.38)</li>
+<li>Fig. 9: SFT on an RL model's answers inherits its low forgetting (LLM, MNIST)</li>
+<li>Sec. 6: updates are dense and full rank (LLM)</li>
+</ul></div>
+<div class="col p"><span class="big">4</span><span class="lab">Partial</span><ul>
+<li>Fig. 11: KL on the new task predicts LLM forgetting: R² 0.61 on chemistry and 0.04 on math, vs 0.71</li>
+<li>Table 1: a KL measure predicts MNIST forgetting best, but the paper's forward KL wins on only two of four seeds</li>
+<li>Fig. 3 left: RL beats SFT on MNIST, but plain RL only up to ~92% accuracy on the paper-matched base (four seeds)</li>
+<li>Fig. 3 middle: forgetting vs KL, R² 0.89–0.93 vs the paper's 0.96 (four seeds)</li>
+</ul></div>
+<div class="col n"><span class="big">1</span><span class="lab">Untestable here</span><ul>
+<li>Fig. 4: SimPO behaves like SFT. With the paper's exact loss, SimPO never improves either task, so there is no matched-accuracy comparison to make.</li>
+</ul></div>
+</div>
+<p class="small mute" style="margin-top:10px">Fig. 9 counts once, covering both the LLM and MNIST. Out of scope: Fig. 8 (model scaling), the robotics experiments, and Fig. 10 (computed on MNIST, not analysed). Revised Dec 12: added the chemistry task and a second chemistry training seed, the paper's exact SimPO loss, five-batch CKNNA intervals, pooled estimates that count each checkpoint once, two more MNIST seeds, an MNIST group-size test and the code. MNIST Table 1 was relabelled from strong to partial under a stricter reading. Fig. 7 was too, then met the strong criterion fixed in advance once the second chemistry seed came in. The first version's tally showed 6 strong results while listing 5; the count was wrong, not the evidence.</p>
+<div class="note" style="margin-top:18px">
+<p style="margin:0 0 8px"><b>In plain terms.</b> When a small language model is fine-tuned to the same score on a new task, reinforcement learning (RL) costs it less of what it already knew than supervised fine-tuning (SFT) does. This holds on grade-school math and on chemistry questions. What seems to matter is that RL trains on the model's own samples rather than on answers written by another model. The paper's further claim, that one number (the KL divergence on the new task) predicts how much any method forgets, holds on a toy problem but only partly on the language model.</p>
+<p style="margin:0"><b>Limits.</b> The model has 0.5B parameters against the paper's 3B. The chemistry task was added after the math results for Fig. 7 and Fig. 11 came in weak; its analysis rules were the ones already fixed for math, and its main runs were then repeated with a second training seed under pass/fail criteria written down first. On that seed only two independent matched pairs formed for Fig. 2. The 40% noise runs behind question 2 have two seeds each; the 20% settings have one.</p>
+</div>
+<details><summary>Terms used on this page</summary><dl>
+<dt>Prior-task score</dt><dd>Average of six benchmarks the model was already trained on: HellaSwag, WinoGrande, TruthfulQA, MMLU, HumanEval and IFEval. A drop is forgetting.</dd>
+<dt>Matched pair</dt><dd>An RL and an SFT checkpoint within 2 points of each other on the new task, so that differences in forgetting are not differences in learning.</dd>
+<dt>GRPO</dt><dd>The RL method used: sample 8 answers per question and reward the correct ones.</dd>
+<dt>1-0 REINFORCE</dt><dd>RL that trains only on its own correct samples, with no penalty on wrong ones.</dd>
+<dt>SimPO</dt><dd>An offline preference method: it trains on pairs of a good and a bad answer, both written by other models.</dd>
+<dt>Forward and reverse KL</dt><dd>How far the fine-tuned model's output distribution has moved from the original model's. Forward KL averages over the original model's answers, reverse KL over the fine-tuned model's.</dd>
+<dt>CKNNA</dt><dd>Similarity between two models' internal representations of the same text (1 = identical), from Huh et al.</dd>
+<dt>On-policy</dt><dd>Trained on samples drawn from the model being trained.</dd>
+</dl></details>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#scorecard">Scorecard</a><a href="#questions">Three questions</a><a href="#llm">Math (GSM8K)</a><a href="#chem">Chemistry</a><a href="#mnist">MNIST evidence</a><a href="#gaps">Why the gaps</a><a href="#next">What could still move</a><a href="#setup">Setup and deviations</a></nav>
+
+<section class="band" id="scorecard"><div class="wrap">
+<h2>Scorecard: the core claim holds on both tasks; the KL explanation transfers only partly</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Paper claim</th><th>Paper</th><th>This reproduction</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Fig. 2: RL forgets less than SFT at matched new-task accuracy</td><td>Clear gap at every accuracy</td><td>Math: 12 of 13 matched pairs favour GRPO significantly, none favour SFT; +1.3 to +3.1 points in all 10 pairs at 48–56% GSM8K; two seeds. Chemistry: 7 of 9 significant, none favour SFT; pooled +4.2 [+3.3, +5.1]. Counting each checkpoint once: math 5 of 6, chemistry 4 of 6 significant. Second chemistry seed: replicates by the rule fixed in advance: all 3 pairs favour GRPO; counting each checkpoint once, 2 pairs, +6.5 [+5.2, +7.7].</td><td><span class="v s">Strong</span></td></tr>
+<tr><td>Fig. 4: on-policy data, not negatives, is what matters (1-0 REINFORCE)</td><td>1-0 REINFORCE ≈ GRPO</td><td>REINFORCE forgets less than SFT at matched accuracy on math (+1.6 [+0.6, +2.4]) and chemistry (+3.6 [+2.5, +4.6], 4 of 4 pairs); no forgetting at any checkpoint on either task</td><td><span class="v s">Strong</span></td></tr>
+<tr><td>Fig. 4: offline with negatives (SimPO) behaves like SFT</td><td>SimPO ≈ SFT</td><td>The paper's exact loss degraded both tasks at every learning rate (GSM8K from 49% to 0–41% by the end of training; chemistry from 22% to 6–17% at every checkpoint), as did the length-averaged form. No checkpoint gains accuracy, so the matched comparison can't be made</td><td><span class="v n">Untestable</span></td></tr>
+<tr><td>Fig. 9: SFT on an RL policy's outputs matches the RL policy</td><td>Within noise on both tasks</td><td>LLM: within noise after 1 epoch, drifts in epoch 2. MNIST: 19 of 28 teacher–student pairs within 2 SE on both tasks; all 28 match on forgetting</td><td><span class="v s">Strong</span></td></tr>
+<tr><td>Fig. 7: RL keeps representations closer to base (CKNNA)</td><td>RL 0.94, SFT 0.56</td><td>Direction holds on both tasks. Chemistry: RL closer to base in all 9 matched pairs and in every one of five text batches (gap +0.09 on average, up to +0.26). Math: 9 of 11 pairs, gap +0.017. Second chemistry seed: RL closer in all 3 matched pairs and every batch (gaps +0.08 to +0.22), meeting the strong bar fixed in advance (a matched gap of at least half the paper's in both seeds). The largest matched gaps, 0.26 and 0.22, are 58–68% of the paper's 0.38; on math the gap is small</td><td><span class="v s">Strong</span></td></tr>
+<tr><td>Fig. 11: forward KL on the new task predicts LLM forgetting</td><td>Quadratic R² 0.71</td><td>Chemistry: R² 0.61 over both seeds (0.52 on seed 1 alone), with the curve turning back up inside the data (pre-specified fit). Within each method KL tracks forgetting (GRPO 0.88, SFT 0.97, both seeds), but GRPO forgets less at the same KL. Math: 0.04–0.25. Off-task measures reach 0.94 on both tasks</td><td><span class="v p">Partial</span></td></tr>
+<tr><td>Sec. 6: updates are dense and full rank</td><td>Dense, full rank</td><td>98–99.7% of parameters change; update matrices at ~99% of full rank</td><td><span class="v s">Strong</span></td></tr>
+<tr><td>Fig. 3 left: RL beats SFT on ParityMNIST</td><td>RL above SFT throughout</td><td>Fully trained base: by 25–35 points everywhere. Paper-matched base, four seeds: RL+KL and oracle beat SFT everywhere; plain RL beats SFT-2 up to ~92%, then at 96% falls below it on two seeds and ties on two</td><td><span class="v p">Partial</span></td></tr>
+<tr><td>Fig. 3 middle: one forgetting–KL curve for all methods</td><td>R² 0.96</td><td>R² 0.888, 0.910, 0.896 and 0.933 (paper-matched base, four seeds); 0.839 (fully trained base). Both SFT labellings share the curve.</td><td><span class="v p">Partial</span></td></tr>
+<tr><td>Table 1: forward KL is the best predictor on MNIST</td><td>Fwd 0.96, rev 0.93, TV 0.80, weights 0.34–0.58</td><td>A KL measure is best on all four paper-matched seeds, but forward KL, the paper's predictor, is best on only two; reverse KL wins the other two (by 0.01–0.04). Weight-change measures 0.14–0.51</td><td><span class="v p">Partial</span></td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+<h2>The three questions</h2>
+
+<div class="q"><h3>1. Does SFT on the model's own correct answers forget like SFT or like RL?</h3>
+<p class="ans">Like RL in what it keeps, but it doesn't learn like RL unless the samples stay on-policy.</p>
+<p>Sampling once from the base model and training on the correct answers (lr 1e-5) costs only 0.4–0.6 points of prior-task score, within noise and close to GRPO. But GSM8K falls 3–4 points (to 44.7–46.0%, CIs exclude zero). At lr 3e-5 it forgets like SFT (−1.0 to −2.9) and accuracy drops to 33–37%. Matched on accuracy against ordinary SFT, it is indistinguishable (pooled −0.16 [−0.81, +0.49]).</p>
+<p>The on-policy version is 1-0 REINFORCE: resample from the current model and train on its correct answers. The paper calls it equivalent to SFT on the model's own correct answers. It gains +2.3 points of GSM8K with no forgetting (+0.3 [−0.5, +1.0]). SFT on an <em>RL model's</em> correct answers also gains (+3.0) with no forgetting (+0.8 [−0.4, +1.9]).</p>
+</div>
+
+<div class="q"><h3>2. Which method holds up better when labels or rewards are noisy?</h3>
+<p class="ans">On forgetting, both hold up on both seeds: noise never made either method forget more. On learning, GRPO is fragile to flipped rewards on both seeds; its sensitivity to wrong labels did not replicate.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Run (same wrong labels for both methods)</th><th class="n">GSM8K</th><th class="n">Δ GSM8K vs base</th><th class="n">Δ prior-task score [95% CI]</th></tr></thead>
+<tbody>
+<tr><td>SFT, clean (lr 1e-5, 2 epochs)</td><td class="n">49.9%</td><td class="n">+0.9</td><td class="n">−1.31 [−2.33, −0.30]</td></tr>
+<tr><td>SFT, 20% wrong final answers</td><td class="n">50.2%</td><td class="n">+1.2</td><td class="n">−1.07 [−2.11, +0.03]</td></tr>
+<tr><td>SFT, 40% wrong final answers</td><td class="n">49.4%</td><td class="n">+0.5</td><td class="n">−1.42 [−2.48, −0.34]</td></tr>
+<tr><td>GRPO, clean (step 100)</td><td class="n">52.8%</td><td class="n">+3.8 [+1.0, +6.5]</td><td class="n">−0.48 [−1.31, +0.35]</td></tr>
+<tr><td>GRPO, 40% wrong gold answers</td><td class="n">49.7%</td><td class="n">+0.8</td><td class="n">−0.09 [−0.89, +0.71]</td></tr>
+<tr><td>GRPO, 20% of rewards flipped</td><td class="n">50.3%</td><td class="n">+1.3</td><td class="n">+0.39 [−0.39, +1.15]</td></tr>
+<tr><td>GRPO, 40% of rewards flipped</td><td class="n">37.1%</td><td class="n">−11.8 [−14.6, −8.9]</td><td class="n">−0.21 [−0.97, +0.59]</td></tr>
+<tr><td>SFT on own answers, clean</td><td class="n">45.4%</td><td class="n">−3.6</td><td class="n">−0.36 [−1.34, +0.63]</td></tr>
+<tr><td>SFT on own answers, 40% replaced by its wrong answers</td><td class="n">43.9%</td><td class="n">−5.1</td><td class="n">−0.38 [−1.43, +0.69]</td></tr>
+</tbody></table></div>
+<p>The table above is the first seed. The three 40% runs were then repeated with a second training seed, each compared with the clean run of its own seed (the wrong labels are the same files; the reward flips are redrawn):</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>40% noise vs clean run, same seed</th><th class="n">Seed 1: Δ GSM8K</th><th class="n">Seed 2: Δ GSM8K</th><th class="n">Seed 1: Δ prior</th><th class="n">Seed 2: Δ prior</th></tr></thead>
+<tbody>
+<tr><td>GRPO, rewards flipped</td><td class="n">−15.6 [−18.2, −12.9]</td><td class="n">−9.7 [−12.6, −6.9]</td><td class="n">+0.28 [−0.62, +1.14]</td><td class="n">+0.62 [−0.33, +1.54]</td></tr>
+<tr><td>GRPO, wrong gold answers</td><td class="n">−3.0 [−5.8, −0.2]</td><td class="n">−0.1 [−2.9, +2.5]</td><td class="n">+0.39 [−0.39, +1.13]</td><td class="n">−0.02 [−0.85, +0.84]</td></tr>
+<tr><td>SFT, wrong final answers</td><td class="n">−0.5 [−2.7, +1.7]</td><td class="n">−1.4 [−3.5, +0.5]</td><td class="n">−0.11 [−0.66, +0.46]</td><td class="n">−0.06 [−0.61, +0.52]</td></tr>
+</tbody></table></div>
+<p>Flipped rewards are the robust finding: GRPO falls below base on both seeds (−11.8 and −4.9 points). The first seed's other result, that wrong gold answers erase GRPO's gain, did not replicate: on the second seed GRPO with 40% wrong answers matched its clean run (53.7% vs 53.8%), so the seed-1 drop of 3.0 points looks like seed-to-seed noise. SFT's accuracy doesn't move with noise on either seed, but clean SFT at this setting barely improves GSM8K (+0.9 and +0.0 points), so it had little to lose. Forgetting never changes with noise: every noisy-vs-clean difference above is within ±0.62 points with an interval that includes zero (<code>q2_seeds.py</code>). The 20% settings and the self-SFT noise run have one seed.</p>
+</div>
+
+<div class="q"><h3>3. How much general data must be mixed into SFT before it forgets as little as RL?</h3>
+<p class="ans">No amount we tried reliably closes the gap. Whose answers the general data contains matters more than how much there is.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>General data mixed in (rows per math row)</th><th class="n">GSM8K, epoch 1 / 2</th><th class="n">Δ prior, epoch 1</th><th class="n">Δ prior, epoch 2</th></tr></thead>
+<tbody>
+<tr><td>None</td><td class="n">49.2 / 49.9%</td><td class="n">−1.59 [−2.70, −0.51]</td><td class="n">−1.31 [−2.33, −0.30]</td></tr>
+<tr><td>0.25 × base model's own answers</td><td class="n">46.8 / 49.5%</td><td class="n">−1.79 [−2.86, −0.77]</td><td class="n">−1.12 [−2.16, −0.07]</td></tr>
+<tr><td>0.5 × own answers</td><td class="n">50.6 / 51.1%</td><td class="n">−1.34 [−2.30, −0.39]</td><td class="n">−1.35 [−2.51, −0.23]</td></tr>
+<tr><td>1 × own answers</td><td class="n">49.7 / 49.3%</td><td class="n">−0.44 [−1.50, +0.71]</td><td class="n">−1.15 [−2.45, +0.12]</td></tr>
+<tr><td>2 × own answers</td><td class="n">48.9 / 49.8%</td><td class="n">−1.12 [−2.24, −0.15]</td><td class="n">−1.57 [−2.84, −0.24]</td></tr>
+<tr><td>1 × UltraChat's original answers</td><td class="n">48.5 / 45.7%</td><td class="n">−2.85 [−3.93, −1.79]</td><td class="n">−2.86 [−4.04, −1.79]</td></tr>
+<tr><td>Reference: GRPO at 49.5% / 52.8%</td><td class="n">—</td><td class="n">+0.03 [−0.63, +0.74]</td><td class="n">−0.48 [−1.31, +0.35]</td></tr>
+</tbody></table></div>
+<p>General data is UltraChat prompts, answered either by the base model itself (a sample from π₀) or by UltraChat's original responses. Only one setting reaches RL's level: a 1:1 mix of the model's own answers, after one epoch, within noise. It doesn't survive the second epoch, and a 2:1 mix doesn't help. Mixing in another model's answers doubles forgetting. Larger mixes also mean more optimizer steps. Comparing checkpoints at the same step count removes that confound, and the answer holds: at 456–458 steps, a 1:1 mix of the model's own answers forgets 0.87 points less than no mix [−0.15, +2.02], not significant, while a 1:1 mix of UltraChat's answers forgets 1.54 more [+0.41, +2.66]. At 342–344 steps a 0.5:1 own-answer mix changes nothing (−0.11 [−1.10, +0.86]), and at 687–688 steps a 2:1 mix forgets no less than a 0.5:1 mix (+0.23 [−0.85, +1.33]). GSM8K accuracy differs by at most 2.2 points in these pairs, none significant (<code>q3_stepmatched.py</code>).</p>
+</div>
+</div></section>
+
+<section class="band" id="llm"><div class="wrap">
+<h2>Math (GSM8K): RL keeps 1.3–3.1 more points of prior skill at the same accuracy</h2>
+<div class="pair">
+<figure><img src="figs/llm_fig2.png" alt="Scatter of GSM8K accuracy against average prior-task score; GRPO frontier sits above the SFT frontier across 48 to 56 percent accuracy"><figcaption>Paper's Fig. 2 protocol: points within 2 points of each method's frontier, exponential fit. SFT on the model's own answers and on RL outputs are plotted but kept out of the SFT frontier.</figcaption></figure>
+<div>
+<p>Each SFT checkpoint was paired with the GRPO checkpoint closest in GSM8K accuracy, keeping pairs within 2 points; the rule was fixed before looking. Every pair resamples the same benchmark items for both models.</p>
+<div class="scroll"><table>
+<thead><tr><th class="n">GRPO</th><th class="n">SFT</th><th class="n">GRPO − SFT, prior score</th></tr></thead>
+<tbody>
+<tr><td class="n">55.4%</td><td class="n">55.9%</td><td class="n">+1.53 [+0.41, +2.68]</td></tr>
+<tr><td class="n">52.8%</td><td class="n">53.2%</td><td class="n">+1.44 [+0.29, +2.64]</td></tr>
+<tr><td class="n">49.5%</td><td class="n">49.5–49.9%</td><td class="n">+1.26 to +1.54</td></tr>
+<tr><td class="n">49.4%</td><td class="n">48.1–49.2%</td><td class="n">+2.11 to +3.11</td></tr>
+<tr><td class="n">43.1%</td><td class="n">42.5%</td><td class="n">+1.10 [−0.12, +2.30]</td></tr>
+<tr><td class="n">20.8%</td><td class="n">20.2–21.0%</td><td class="n">+12.7 (both collapsed)</td></tr>
+</tbody></table></div>
+<p class="small mute">13 pairs; 12 significant for GRPO, none for SFT. Pooled mean +3.6 [+2.8, +4.4], inflated by the two collapsed pairs. Several pairs share a GRPO checkpoint, so they are not independent: counting each checkpoint once leaves 6 pairs, 5 significant for GRPO (pooled +3.45 [+2.67, +4.26], still inflated by one collapsed pair). Second seeds agree: GRPO 52.8% / 53.8% at step 100, SFT 49.9% / 49.0% at 2 epochs.</p>
+</div></div>
+
+<h3>On-policy data, not negative examples, explains the gap (Fig. 4)</h3>
+<div class="pair">
+<figure><img src="figs/llm_fig4.png" alt="Left: GSM8K accuracy against forward KL on a log scale for four methods. Right: trade-off curves; GRPO and 1-0 REINFORCE sit above SFT"><figcaption>Left: accuracy vs KL on GSM8K (log scale). Right: trade-off frontiers. SimPO includes the length-averaged and the paper-exact runs; every SimPO point below base accuracy is a collapsed or degraded checkpoint.</figcaption></figure>
+<div>
+<p>1-0 REINFORCE trains only on its own correct samples, with no negative gradient. It reaches 51.3% GSM8K with no forgetting and forgets 1.6 points less than SFT at matched accuracy (pooled +1.55 [+0.63, +2.44], 3 of 4 pairs significant; counting each checkpoint once, 2 of 3 pairs and +1.54 [+0.63, +2.46]). After step 25 its answers shorten (247 → 148 tokens) and accuracy slides to 42%, but its prior-task score stays at base throughout.</p>
+<p>The paper's KL panel only half reproduces: REINFORCE reaches its accuracy with less on-task KL than SFT (0.05 vs 0.11–0.13 nats/token), but GRPO uses <em>more</em> (0.20–0.25).</p>
+<p>SimPO is discussed under <a href="#gaps">why the gaps</a>.</p>
+</div></div>
+
+<h3>SFT on an RL model's answers inherits RL's low forgetting (Fig. 9)</h3>
+<p>Correct answers sampled from a GRPO checkpoint (52.4% GSM8K, 43.9 prior score) were used as SFT data. After one epoch the student matches its teacher on GSM8K (−0.45 [−2.88, +2.12]) and on forgetting (−0.78 [−1.82, +0.28]), and shows no forgetting against base (+0.77 [−0.36, +1.86]). At similar accuracy, fixed-data SFT sits 2.7 points lower. In the second epoch the student starts to drift: −1.9 on GSM8K and −2.6 on prior score vs the teacher.</p>
+
+<h3>Representations: same direction, much smaller gap on math (Fig. 7)</h3>
+<div class="pair">
+<figure><img src="figs/llm_fig7.png" alt="CKNNA similarity to the base model against GSM8K accuracy; GRPO and REINFORCE sit at 0.96 to 0.99 near base accuracy, SFT at 0.94 to 0.96"><figcaption>CKNNA on 500 WikiText paragraphs, k = 10, Huh et al.'s reference implementation.</figcaption></figure>
+<div>
+<p>The paper compares models at similar final accuracy: RL 0.94, SFT 0.56. Here GRPO sits at 0.96–0.98 and REINFORCE at up to 0.99, against 0.94–0.97 for SFT at the same accuracy. The direction matches, but the gap is a few hundredths, against the paper's 0.38.</p>
+<p>Scored on five disjoint 500-paragraph batches, GRPO is closer to base in 9 of 11 matched pairs with intervals that exclude zero, and none favour SFT (pooled +0.017 ± 0.002). REINFORCE is closer in 4 of 4 (+0.029). Our SFT runs that move as far as the paper's (0.69–0.82) are the lr 1e-4 runs, and on GSM8K they lose accuracy (15–21%), so there is no RL run to compare them with. On chemistry they don't, and the gap is far larger (<a href="#chem">below</a>).</p>
+</div></div>
+
+<h3>KL on the math task doesn't predict forgetting here; off-task change does (Fig. 11, Table 1)</h3>
+<div class="pair wide"><figure><img src="figs/llm_fig11.png" alt="Average prior-task score against forward KL on GSM8K per token and per response; GRPO points sit above SFT at the same KL, and the quadratic fit is flat"><figcaption>Pre-specified pooled fit over GRPO and all SFT runs: R² 0.04 per token, 0.05 per response (paper: 0.71).</figcaption></figure></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Predictor (quadratic R²)</th><th class="n">83 checkpoints with every measure</th><th class="n">GRPO + SFT (53)</th><th class="n">Same, collapsed runs removed (47)</th></tr></thead>
+<tbody>
+<tr><td>Forward KL / token, GSM8K samples from base</td><td class="n">0.04</td><td class="n">0.04</td><td class="n">0.24</td></tr>
+<tr><td>Reverse KL / response, GSM8K samples from policy</td><td class="n">0.18</td><td class="n">0.16</td><td class="n">0.21</td></tr>
+<tr><td>Forward KL / token along GSM8K reference solutions</td><td class="n">0.05</td><td class="n">0.25</td><td class="n">0.06</td></tr>
+<tr><td>Forward KL / response, general chat prompts</td><td class="n">0.64</td><td class="n">0.94</td><td class="n">0.72</td></tr>
+<tr><td>CKNNA to base (WikiText)</td><td class="n">0.75</td><td class="n">0.92</td><td class="n">0.67</td></tr>
+<tr><td>Weight change, L2</td><td class="n">0.83</td><td class="n">0.94</td><td class="n">0.75</td></tr>
+</tbody></table></div>
+<p>No on-task KL exceeds R² 0.25 in any subset. Each off-task measure beats KL along the reference solutions in every subset (paired bootstrap, all CIs exclude zero). Collapsed means GSM8K below 30%. Weight change predicts well here, unlike on MNIST (paper 0.34–0.58, ours 0.16–0.58).</p>
+
+<h3>Updates are dense and full rank (Sec. 6)</h3>
+<p>Only 0.3–2.1% of parameters are unchanged after training (GRPO 1.7%, REINFORCE 2.1%, SFT 0.3–0.6%), and update matrices average about 99% of full rank (98.7–99.1%). RL's smaller forgetting is not explained by sparse or low-rank updates.</p>
+</div></section>
+
+<section class="band" id="chem"><div class="wrap">
+<h2>Chemistry: on the paper's own task, RL keeps 4 more points of prior skill and its representations barely move</h2>
+<p>SciKnowEval Chemistry L3 is the paper's science Q&amp;A task and the one it uses for Fig. 4: 2,100 four-option questions, split 1,501 train and 599 test. The model reasons, then boxes a letter. SFT data follows the paper's recipe with a 7B teacher in place of GPT-4o: Qwen2.5-7B-Instruct is sampled up to 25 times per question until an answer matches the key, which covers 94.2% of questions (1,414 rows). The untrained model scores 22.2%, below the 25% chance rate, because a quarter of its answers run out of room before giving a letter. Benchmarks, KL measures, CKNNA and analysis scripts are the same as on GSM8K.</p>
+<p class="small mute">We added this task after the GSM8K results for Fig. 7 and Fig. 11 came in weak. It is the paper's own task and every analysis rule was carried over unchanged from GSM8K, but it is a follow-up rather than a planned test. Tables in this section are the first training seed; the second seed's results are at the end of the section.</p>
+<div class="pair">
+<figure><img src="figs/chem_fig2.png" alt="Scatter of chemistry accuracy against average prior-task score; the GRPO frontier stays near 43 percent while the SFT frontier falls from 42 to 38 percent"><figcaption>Paper's Fig. 2 protocol on chemistry. Faded points are off each method's frontier; the faded blue points at 29–39% accuracy are SFT at lr 1e-4, which forgets 8–12 points.</figcaption></figure>
+<div>
+<p>GRPO at lr 2e-6 reaches 48.2% with prior-task scores slightly <em>above</em> base (+0.6 to +1.2 points). The best SFT run reaches 47.6% at −4.5. Matched by the same rule as on GSM8K:</p>
+<div class="scroll"><table>
+<thead><tr><th class="n">GRPO</th><th class="n">SFT</th><th class="n">GRPO − SFT, prior score</th></tr></thead>
+<tbody>
+<tr><td class="n">28.2%</td><td class="n">28.5% (lr 1e-4)</td><td class="n">+9.35 [+7.78, +10.89]</td></tr>
+<tr><td class="n">28.2%</td><td class="n">27.7%</td><td class="n">+1.71 [+0.72, +2.69]</td></tr>
+<tr><td class="n">34.4%</td><td class="n">32.9% (lr 1e-4)</td><td class="n">+11.26 [+9.59, +12.89]</td></tr>
+<tr><td class="n">41.7%</td><td class="n">41.1–42.1%</td><td class="n">+2.69 to +3.16</td></tr>
+<tr><td class="n">43.4%</td><td class="n">43.9%</td><td class="n">+0.63 [−0.63, +1.92]</td></tr>
+<tr><td class="n">46.1%</td><td class="n">46.6%</td><td class="n">+0.77 [−0.65, +2.19]</td></tr>
+<tr><td class="n">48.2%</td><td class="n">47.6%</td><td class="n">+5.54 [+4.08, +7.02]</td></tr>
+</tbody></table></div>
+<p class="small mute">9 pairs; 7 significant for GRPO, none for SFT. Pooled +4.2 [+3.3, +5.1]. The two non-significant pairs use the fastest GRPO run (lr 1e-5), whose answers increasingly fail to terminate. Several pairs share a checkpoint; counting each checkpoint once leaves 6 pairs, 4 significant for GRPO and none for SFT, pooled +5.1 [+4.1, +6.2].</p>
+</div></div>
+
+<h3>REINFORCE forgets nothing; SimPO never learns (Fig. 4)</h3>
+<div class="pair">
+<figure><img src="figs/chem_fig4.png" alt="Left: chemistry accuracy against forward KL on a log scale; all SimPO points sit below 20 percent. Right: trade-off curves; GRPO and REINFORCE sit above SFT, SimPO lies left of base"><figcaption>Left: accuracy vs on-task KL (log scale). Right: trade-off frontiers. Every SimPO point sits below the untrained model's 22%.</figcaption></figure>
+<div>
+<p>1-0 REINFORCE reaches 47.7% with prior-task scores at base (+0.3 to +0.7 at every checkpoint), and forgets less than SFT in all 4 matched pairs (pooled +3.6 [+2.5, +4.6]). Its answers shrink to under 25 tokens: the reasoning disappears and only the boxed letter is left.</p>
+<p>Paper-exact SimPO made the task worse at both learning rates: 6–17% at lr 1e-5 and 11–16% at lr 1e-6, against 22% before training. No checkpoint comes within 2 points of any SFT checkpoint, so the paper's comparison can't be made. Why it fails is under <a href="#gaps">why the gaps</a>.</p>
+</div></div>
+
+<h3>Representations: here SFT moves far while still learning (Fig. 7)</h3>
+<div class="pair">
+<figure><img src="figs/chem_fig7.png" alt="CKNNA similarity to base against chemistry accuracy; GRPO and REINFORCE stay between 0.95 and 1.0, SFT falls to 0.90 and, at lr 1e-4, to 0.69 to 0.82"><figcaption>CKNNA on 500 WikiText paragraphs per checkpoint, as on GSM8K.</figcaption></figure>
+<div>
+<p>Every GRPO and REINFORCE checkpoint stays at 0.95–0.996. SFT drifts to 0.90–0.96 at lr 1e-5 and 3e-5, and to 0.69–0.82 at lr 1e-4, which is the paper's range, while still scoring above base. Scored on five disjoint 500-paragraph batches, RL is closer to base in all 9 matched pairs, and in every batch of every pair.</p>
+<div class="scroll"><table>
+<thead><tr><th>Matched pairs</th><th class="n">RL − SFT, CKNNA</th></tr></thead>
+<tbody>
+<tr><td>GRPO vs SFT lr 1e-4 (2 pairs)</td><td class="n">+0.19, +0.26</td></tr>
+<tr><td>GRPO vs SFT lr 3e-5 (3 pairs)</td><td class="n">+0.05 to +0.10</td></tr>
+<tr><td>GRPO vs SFT lr 1e-5 (4 pairs)</td><td class="n">+0.03 to +0.04</td></tr>
+<tr><td>REINFORCE vs SFT (4 pairs)</td><td class="n">+0.04 to +0.10</td></tr>
+</tbody></table></div>
+<p class="small mute">Pooled GRPO − SFT +0.089, REINFORCE − SFT +0.076. Paper: RL 0.94 vs SFT 0.56, a gap of 0.38.</p>
+</div></div>
+
+<h3>On-task KL predicts forgetting within each method, not across them (Fig. 11)</h3>
+<div class="pair wide"><figure><img src="figs/chem_fig11.png" alt="Average prior-task score against forward KL on chemistry per token and per response; SFT points fall steeply, GRPO points at high KL stay near 39 to 41 percent, and the quadratic fit bends back up"><figcaption>Pre-specified pooled fit over GRPO and SFT, including the untrained model: R² 0.52 per token, 0.53 per response (paper: 0.71).</figcaption></figure></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Predictor (quadratic R²)</th><th class="n">All 38 checkpoints</th><th class="n">GRPO + SFT (26)</th><th class="n">Within GRPO</th><th class="n">Within SFT</th></tr></thead>
+<tbody>
+<tr><td>Forward KL / token, chemistry samples from base</td><td class="n">0.39</td><td class="n">0.54</td><td class="n">0.92</td><td class="n">0.97</td></tr>
+<tr><td>Forward KL / response, same samples</td><td class="n">0.41</td><td class="n">0.55</td><td class="n">0.92</td><td class="n">0.97</td></tr>
+<tr><td>Reverse KL / response, chemistry samples from policy</td><td class="n">0.73</td><td class="n">0.91</td><td class="n">0.80</td><td class="n">0.96</td></tr>
+<tr><td>Forward KL / token along teacher reference answers</td><td class="n">0.32</td><td class="n">0.42</td><td class="n">0.92</td><td class="n">0.78</td></tr>
+<tr><td>Forward KL / response, general chat prompts</td><td class="n">0.89</td><td class="n">0.94</td><td class="n">0.90</td><td class="n">0.99</td></tr>
+<tr><td>CKNNA to base (WikiText)</td><td class="n">0.94</td><td class="n">0.94</td><td class="n">0.95</td><td class="n">0.99</td></tr>
+</tbody></table></div>
+<p>Within each method, more on-task KL means more forgetting. Pooled, the fit falls because the two methods sit on different curves. GRPO at lr 5e-6 and 1e-5 reaches the highest on-task KL of any run, up to 1.36 nats per token, yet forgets only 1–4 points; SFT at lr 1e-4 forgets 8–12 points at 0.60–0.73. The fastest GRPO run's answers stop terminating by its last two checkpoints (every greedy answer hits the 1,024-token limit), which inflates its KL. Dropping those two checkpoints gives R² 0.56; dropping the whole run gives 0.72. The verdict uses the pre-specified 0.52. Off-task measures predict forgetting far better: CKNNA and KL on general chat reach 0.94, and each beats KL along reference answers by about 0.49 (paired bootstrap, CIs exclude zero).</p>
+<h3>Second training seed: Fig. 2 and Fig. 7 replicate by the rules fixed in advance; Fig. 11 stays partial</h3>
+<p>GRPO lr 2e-6 and SFT lr 1e-5, 1e-4 and 3e-5 were rerun with a different training seed on Dec 12. Before any of them was evaluated we wrote down what would count as replication, in <code>results_chem_s1/PREREGISTERED.md</code> (in the code bundle, with one amendment, also made before any result, that moved SFT lr 3e-5 last). The analysis and the verdicts are produced by <code>seed2_analysis.sh</code> and <code>fig_verdicts.py</code>.</p>
+<div class="pair">
+<figure><img src="figs/chem_fig2_both.png" alt="Prior-task score against chemistry accuracy for both seeds; the GRPO frontier lies above the SFT frontier at every accuracy from 22 to 48 percent and extends to 61 percent"><figcaption>Fig. 2 protocol, both seeds pooled: GRPO's frontier lies above SFT's at every accuracy.</figcaption></figure>
+</div>
+<div class="pair wide"><figure><img src="figs/chem_fig11_both.png" alt="Prior-task score against forward KL for both seeds; SFT points fall steeply while the fastest GRPO runs sit at high KL with little forgetting, and the quadratic fit bends back up"><figcaption>Fig. 11, both seeds pooled: R² 0.61 per token, 0.62 per response.</figcaption></figure>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Claim</th><th>Criterion fixed in advance</th><th>Second seed</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>Fig. 2</td><td>No matched pair favours SFT, and the pooled gap counting each checkpoint once is above zero</td><td>3 pairs, all significant for GRPO. Step 25 (25.4%) vs SFT lr 1e-4 (26.5%, 27.0%): +9.5 [+8.0, +10.9] and +10.5 [+8.9, +12.1]. Step 50 (45.6%) vs SFT lr 3e-5 (44.1%): +3.4 [+2.1, +4.9]. Counting each checkpoint once: 2 pairs, +6.5 [+5.2, +7.7]</td><td><span class="v s">Replicates</span></td></tr>
+<tr><td>Fig. 7</td><td>RL closer to base in every pair and batch; a matched gap of at least 0.19 (half the paper's 0.38) in both seeds</td><td>All 3 pairs, all five batches: +0.18, +0.22 and +0.08. Largest gap 0.22 (seed 1: 0.26)</td><td><span class="v s">Strong</span></td></tr>
+<tr><td>Fig. 11</td><td>Pooled quadratic fit over both seeds: strong at R² ≥ 0.65 with a monotone curve, partial at 0.30–0.65 or not monotone</td><td>R² 0.61 (45 points); the curve turns back up at 0.85 nats per token, inside the data (up to 1.36)</td><td><span class="v p">Partial</span></td></tr>
+</tbody></table></div>
+<p><b>Why Fig. 2 has few pairs.</b> The second seed's GRPO run learned much faster than the first: 45.6% by step 50 and 57.8–59.8% over its last three checkpoints, against 48.2% at most in seed 1. No SFT run passed 44.1%, so only two of GRPO's six checkpoints landed within 2 points of an SFT checkpoint. Outside the fixed rule, every second-seed SFT checkpoint is beaten on both axes: GRPO at step 50 is more accurate than all of them (45.6% vs at most 44.1%) and forgets less (−0.38 vs −1.03 to −11.52 points, point estimates).</p>
+<p><b>Representations.</b> Every second-seed GRPO checkpoint stays at CKNNA 0.986–0.994; SFT reaches 0.949–0.963 at lr 1e-5, 0.904–0.918 at lr 3e-5 and 0.709–0.820 at lr 1e-4, the same ranges as seed 1.</p>
+<p><b>KL.</b> The pooled fit rises from 0.52 to 0.61 but still bends back up, because seed 1's faster GRPO runs reach high KL with little forgetting. The second seed alone fits well (R² 0.94, monotone), but it has no fast GRPO run, so it doesn't test the case that broke the law. Pooled over both seeds (GRPO and SFT, 44 checkpoints), forward KL per token reaches 0.63, against 0.92 for reverse KL and 0.96 for CKNNA. General-chat KL wasn't measured on the second seed.</p>
+<p class="small mute">The second seed's GRPO run also forgets slightly more than the first (+0.0 to −1.3 points vs +0.6 to +1.2), still far less than SFT at any accuracy.</p>
+</div></section>
+
+<section class="band" id="mnist"><div class="wrap">
+<h2>MNIST: a KL measure predicts forgetting best; RL's lead depends on the base model</h2>
+<div class="grid2">
+<figure><img src="figs/mnist_fig3_matched_s0.png" alt="Three panels for the paper-matched base: trade-off curves, forgetting against KL, accuracy against KL"><figcaption>Paper-matched base (5 pretraining epochs, seed 0; parity 87.6%, Fashion 69%). Plain RL crosses below SFT-2 above 95%.</figcaption></figure>
+<figure><img src="figs/mnist_fig3_trained.png" alt="Same three panels for the fully trained base; RL frontier sits far above both SFT frontiers"><figcaption>Fully trained base (60 epochs; parity 89.0%, Fashion 78.4%). RL beats SFT by 25–35 points everywhere.</figcaption></figure>
+</div>
+<h3>Best prior-task accuracy (Fashion %) at new-task accuracy ≥ x</h3>
+<details><summary>Show the table: five base models at three accuracy levels</summary>
+<div class="scroll"><table>
+<thead><tr><th>Base</th><th class="n">x</th><th class="n">RL</th><th class="n">RL + KL</th><th class="n">Oracle SFT</th><th class="n">SFT-1</th><th class="n">SFT-2</th></tr></thead>
+<tbody>
+<tr><td>Paper-matched, seed 0</td><td class="n">0.94</td><td class="n">39.6</td><td class="n">64.1</td><td class="n">67.1</td><td class="n">20.9</td><td class="n">36.7</td></tr>
+<tr><td></td><td class="n">0.96</td><td class="n">28.4</td><td class="n">59.7</td><td class="n">61.6</td><td class="n">19.7</td><td class="n">34.1</td></tr>
+<tr><td></td><td class="n">0.97</td><td class="n">23.1</td><td class="n">51.7</td><td class="n">56.0</td><td class="n">19.3</td><td class="n">31.1</td></tr>
+<tr><td>Paper-matched, seed 1</td><td class="n">0.94</td><td class="n">46.9</td><td class="n">71.6</td><td class="n">74.5</td><td class="n">20.1</td><td class="n">37.6</td></tr>
+<tr><td></td><td class="n">0.96</td><td class="n">36.6</td><td class="n">67.5</td><td class="n">71.5</td><td class="n">19.2</td><td class="n">36.0</td></tr>
+<tr><td></td><td class="n">0.97</td><td class="n">32.9</td><td class="n">60.2</td><td class="n">66.4</td><td class="n">19.0</td><td class="n">33.4</td></tr>
+<tr><td>Paper-matched, seed 2</td><td class="n">0.94</td><td class="n">31.4</td><td class="n">70.5</td><td class="n">72.4</td><td class="n">22.4</td><td class="n">37.4</td></tr>
+<tr><td></td><td class="n">0.96</td><td class="n">27.3</td><td class="n">62.8</td><td class="n">67.5</td><td class="n">20.6</td><td class="n">35.9</td></tr>
+<tr><td></td><td class="n">0.97</td><td class="n">21.4</td><td class="n">55.1</td><td class="n">63.2</td><td class="n">19.7</td><td class="n">32.3</td></tr>
+<tr><td>Paper-matched, seed 3</td><td class="n">0.94</td><td class="n">50.0</td><td class="n">67.5</td><td class="n">71.1</td><td class="n">19.6</td><td class="n">36.7</td></tr>
+<tr><td></td><td class="n">0.96</td><td class="n">34.3</td><td class="n">60.7</td><td class="n">68.8</td><td class="n">18.6</td><td class="n">35.0</td></tr>
+<tr><td></td><td class="n">0.97</td><td class="n">24.7</td><td class="n">52.4</td><td class="n">61.0</td><td class="n">18.6</td><td class="n">31.3</td></tr>
+<tr><td>Fully trained</td><td class="n">0.94</td><td class="n">73.0</td><td class="n">76.0</td><td class="n">76.2</td><td class="n">43.1</td><td class="n">40.7</td></tr>
+<tr><td></td><td class="n">0.97</td><td class="n">59.0</td><td class="n">65.1</td><td class="n">63.2</td><td class="n">37.2</td><td class="n">34.1</td></tr>
+</tbody></table></div>
+</details>
+<p class="small mute">At 92% new-task accuracy plain RL beats SFT-2 on all four paper-matched seeds; seed 2 already falls below it at 94%.</p>
+<h3>Table 1: a KL measure predicts forgetting best, but not always the paper's forward KL</h3>
+<div class="scroll"><table>
+<thead><tr><th>Quadratic R²</th><th class="n">Paper</th><th class="n">Matched, seed 0</th><th class="n">Matched, seed 1</th><th class="n">Matched, seed 2</th><th class="n">Matched, seed 3</th><th class="n">Fully trained</th></tr></thead>
+<tbody>
+<tr><td>Forward KL</td><td class="n">0.96</td><td class="n"><b>0.888</b></td><td class="n">0.910</td><td class="n">0.896</td><td class="n"><b>0.933</b></td><td class="n">0.839</td></tr>
+<tr><td>Reverse KL</td><td class="n">0.93</td><td class="n">0.865</td><td class="n"><b>0.921</b></td><td class="n"><b>0.929</b></td><td class="n">0.898</td><td class="n">0.824</td></tr>
+<tr><td>Total variation</td><td class="n">0.80</td><td class="n">0.845</td><td class="n">0.901</td><td class="n">0.909</td><td class="n">0.874</td><td class="n">0.803</td></tr>
+<tr><td>Activation change, L2</td><td class="n">0.55</td><td class="n">0.838</td><td class="n">0.858</td><td class="n">0.852</td><td class="n">0.854</td><td class="n"><b>0.927</b></td></tr>
+<tr><td>Weight change, L1</td><td class="n">0.34</td><td class="n">0.514</td><td class="n">0.395</td><td class="n">0.409</td><td class="n">0.450</td><td class="n">0.490</td></tr>
+<tr><td>Weight change, Fisher L2</td><td class="n">0.58</td><td class="n">0.251</td><td class="n">0.161</td><td class="n">0.169</td><td class="n">0.142</td><td class="n">0.324</td></tr>
+</tbody></table></div>
+<p>Paired bootstrap on seed 0: forward KL beats reverse by +0.024 [+0.014, +0.033], TV by +0.044, activations by +0.04 to +0.08 and weights by +0.37 to +0.64. On seed 1 reverse KL edges forward by 0.010 [0.002, 0.018]; on seed 2 reverse leads by 0.033 and on seed 3 forward leads by 0.035. On the fully trained base, activation change wins outright.</p>
+<div class="pair">
+<figure><img src="figs/mnist_fig9_matched_s0.png" alt="SFT students distilled from four RL teachers; each student curve ends at its teacher's star"><figcaption>Fig. 9, paper-matched base, seed 0. Stars: RL teachers at four points of the RL frontier. Dots: SFT students over the learning-rate sweep.</figcaption></figure>
+<div><p>Each student's best checkpoint was compared with its teacher in standard errors. Across seven setups × four teachers, 19 of 28 students match within 2 SE on both tasks. All 28 match on forgetting; the other nine fall 0.3–0.6 points short on new-task accuracy.</p>
+<p class="small mute">Setups: fully trained base (standard and mean-baseline RL), paper-matched seed 0 (standard and mean-baseline), paper-matched seeds 1, 2 and 3. Label resampling for SFT and a mean-baseline advantage for RL changed none of the conclusions.</p></div></div>
+</div></section>
+
+<section class="band" id="gaps"><div class="wrap">
+<h2>Why the gaps</h2>
+<h3>SimPO: the paper's exact loss barely trains, and what it does degrades the model</h3>
+<p>Our first SimPO used the SimPO paper's length-averaged loss (β = 2) and collapsed GSM8K at three learning rates (28% → 5% at lr 1e-6, 0% at lr 1e-5, 44% → 8% at lr 3e-7). We then ran the paper's exact loss on both tasks: log σ(log π(y<sub>w</sub>) − log π(y<sub>l</sub>) − 1) on summed log-probabilities. Pairs: chosen = the teacher SFT answer, rejected = a wrong answer from Qwen2.5-1.5B, as in the paper.</p>
+<p>It barely trains. Before any update, 95.5% of GSM8K pairs and 78.6% of chemistry pairs already clear the margin (median 75 and 219 nats), so only about 1 pair in 20 on math and 1 in 5 on chemistry gives a gradient. What gradient there is degrades the model the same way on both tasks: answers stop terminating. On GSM8K, lr 1e-5 and 3e-5 drop accuracy to 0–2%, with up to 94% of answers hitting the 1,024-token limit, and lr 1e-6 drifts down from 48.4% to 41.2%. On chemistry the share of answers hitting the limit rises from 25% to 59–66%, and even lr 1e-6, which barely moved the model (KL of 2 nats per response at its first checkpoint), cuts accuracy to 16%. Our best guess, not tested: most of the gradient pushes down the rejected answers, including their final answer and end-of-answer token.</p>
+<p>Below base accuracy, SimPO forgets <em>less</em> than SFT on GSM8K (+0.9 to +10.7 points in 6 matched pairs, 4 significant). Both methods are making the task worse there, so these pairs don't test the paper's claim.</p>
+<h3>Fig. 11: GRPO improves here by sharpening, which inflates on-task KL</h3>
+<p>Three observations point the same way. GRPO's forward-to-reverse KL ratio is 1.9–2.9, against 1.6–1.9 for SFT, the signature of concentrating probability on answers the base model already gives. The checkpoint that forgets least of any run (+1.5 vs base) is a GRPO checkpoint whose on-task KL (276 nats/response) is 5–8× that of SFT at similar accuracy. SFT on that model's answers has high on-task KL (126) and no forgetting. On-task KL measures how sharp the policy got, not how much it changed elsewhere. The paper's regime is a 3B model making large gains from off-policy SFT data, where SFT's on-task KL dwarfs RL's.</p>
+<p>Chemistry shows the same thing more starkly. GRPO's sampled answers shrink from the untrained model's ~470 tokens to 6–250 at lr 2e-6, and REINFORCE's to under 25, while SFT's stay near 460–500. Moving probability onto short answers the base model rarely writes costs a lot of KL measured on the base model's own samples, but changes little else.</p>
+<h3>Fig. 7: on GSM8K our SFT never moves far at matched accuracy; on chemistry it does</h3>
+<p>At 0.5B, SFT runs that move far from base lose GSM8K accuracy, so every SFT run at matched accuracy on math is a low-learning-rate run that barely changed. On chemistry, SFT at lr 1e-4 drifts into the paper's range (0.69–0.82) while still learning, and the matched gap reaches +0.19 to +0.26, against the paper's 0.38.</p>
+<h3>MNIST: our RL spends about twice the paper's KL for the same accuracy</h3>
+<p>That one difference explains both partial results. It moves RL points right in the forgetting–KL plot, lowering the pooled fit, and it narrows RL's lead at high accuracy. The paper doesn't give the RL group size or batch for MNIST; we used 8 samples per image and batch 64.</p>
+<p>We tested the likeliest cause, small RL groups, by rerunning GRPO with 16 and 32 samples per image on two seeds. It made things worse. At 96% accuracy RL used 4.4 nats of KL with 8 samples, 4.7 with 16 and 5.9 with 32 (seed 0). Its prior-task accuracy didn't improve (seed 0: 28.4, 25.6 and 26.4%; seed 1: 36.6, 33.1 and 31.3%), and the pooled fit stayed at 0.89–0.91. Two more pretraining seeds reproduce the pattern. The cause remains open; the paper's RL batch size and schedule are the remaining unknowns.</p>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+<h2>What could still move, and what it would cost</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Follow-up</th><th>What it tests</th><th class="n">Cost</th><th>Likely outcome</th></tr></thead>
+<tbody>
+<tr><td>Second-seed GRPO at a lower learning rate (1e-6)</td><td>More matched pairs: the second seed's GRPO run learned faster than every SFT run, so only two of its six checkpoints matched</td><td class="n">~2 GPU h</td><td>Likely more pairs at 30–45%</td></tr>
+<tr><td>Question 3 at fixed steps for every ratio (new runs)</td><td>Extends the step-matched check, done here from saved checkpoints for three ratios, to all of them</td><td class="n">~4 GPU h</td><td>Likely agrees with the saved-checkpoint check</td></tr>
+<tr><td>Fig. 11 on an open-ended task where RL can't improve by shortening answers, or at 3B as in the paper</td><td>Whether on-task KL becomes one shared law once RL must change what it writes</td><td class="n">1–2 days; 3B needs a bf16 GPU</td><td>Uncertain</td></tr>
+<tr><td>SimPO with an added SFT term (as in CPO or RPO)</td><td>Whether an offline preference method that does learn forgets like SFT</td><td class="n">~3 GPU h</td><td>Likely learns, but it is no longer the paper's method, so it only partly tests the claim</td></tr>
+<tr><td>MNIST RL with larger batches or a decaying learning rate</td><td>The remaining candidate causes of RL's extra KL</td><td class="n">~2 CPU h</td><td>Low odds; the paper doesn't give its settings</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="setup"><div class="wrap">
+<h2>Setup and deviations from the paper</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Paper</th><th>Here</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>Qwen2.5-3B-Instruct</td><td>Qwen2.5-0.5B-Instruct (base GSM8K 49.0%, chemistry 22.2%)</td></tr>
+<tr><td>New task</td><td>Open-Reasoner-Zero math, SciKnowEval chemistry, ToolAlpaca; Fig. 4 on science Q&amp;A</td><td>GSM8K (7,473 train, 1,319 test, greedy) and SciKnowEval Chemistry L3 four-option questions (1,501 train, 599 test, greedy, boxed letter)</td></tr>
+<tr><td>Prior-task benchmarks</td><td>HellaSwag, TruthfulQA, MMLU, IFEval, WinoGrande, HumanEval</td><td>Same six; HellaSwag 2,000 and MMLU 2,280 items, others full</td></tr>
+<tr><td>SFT data</td><td>Task-specific</td><td>Qwen2.5-7B-Instruct correct answers (main), human GSM8K solutions, R1-style traces, the model's own correct answers, an RL model's correct answers. Chemistry: Qwen2.5-7B-Instruct answers that match the key (paper: GPT-4o)</td></tr>
+<tr><td>GRPO</td><td>Dr. GRPO, no KL, LR 1e-5 to 5e-5</td><td>Dr. GRPO (TRL), no KL, 8 samples per prompt, LR 2e-6 to 1e-5, 60–200 steps (chemistry 100–150)</td></tr>
+<tr><td>SFT sweep</td><td>LR 1e-5 to 9e-5, constant or cosine, 1–2 epochs</td><td>LR 1e-5 to 1e-4, constant or cosine, 2 epochs, batch 32 (chemistry 16), two seeds of the main GSM8K runs</td></tr>
+<tr><td>SimPO</td><td>Summed log-probs, margin 1, LR 1e-5 to 9e-5</td><td>Paper-exact loss at LR 1e-6, 1e-5 and 3e-5 (GSM8K) and 1e-6 and 1e-5 (chemistry); length-averaged form (β = 2) at 3e-7, 1e-6 and 1e-5 (GSM8K)</td></tr>
+<tr><td>Precision</td><td>bf16</td><td>fp32 weights with fp16 autocast (Quadro RTX 6000 has no bf16)</td></tr>
+<tr><td>KL estimators</td><td>Not specified</td><td>Exact per-token KL over the vocabulary along base samples, policy samples, human reference solutions and general chat prompts</td></tr>
+<tr><td>CKNNA</td><td>Appendix formula</td><td>Huh et al.'s reference code (shuffled baseline 0.01); the appendix formula as written has a shuffled baseline of 0.82, also computed</td></tr>
+<tr><td>MNIST base</td><td>~88% parity, 68.5% Fashion</td><td>5-epoch base matching it (four seeds) and a 60-epoch base</td></tr>
+<tr><td>MNIST sweep</td><td>15 LRs 3e-6 to 1e-3, constant or cosine, 1–2 epochs</td><td>Same; RL group 8 (also 16 and 32 on two seeds), batch 64 (not given in the paper)</td></tr>
+<tr><td>Answer checking</td><td>Final answer compared with the key</td><td>GSM8K: last boxed number. Chemistry: boxed letter or option text. On Dec 11 the chemistry checker hung one GRPO run for ~3 h: a text pattern slowed down explosively on long runs of blank space. It was fixed, all 20,965 earlier chemistry answers re-scored identically, and the run restarted from scratch</td></tr>
+</tbody></table></div>
+<p><b>Code.</b> Every script is attached to this page in <a href="code/README.md">code/</a>. The README maps each figure and table to the command that regenerates it, and lists the software versions.</p>
+<p class="small mute">Single seeds except where noted. Results files: results/ and results_chem/ (summary.csv, matched_pairs.json, paper_figs/), results/table1_llm_sens.txt and results_mnist*/ on the training box.</p>
+</div></section>
+</body>
+</html>

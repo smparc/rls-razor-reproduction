@@ -1,0 +1,201 @@
+{
+ "fig2_chem": "replicates",
+ "fig7": "Strong",
+ "fig11": {
+  "r2_token": 0.609,
+  "r2_response": 0.62,
+  "vertex": 0.852,
+  "xmax": 1.359,
+  "n": 45,
+  "monotone": false,
+  "verdict": "Partial"
+ },
+ "seed2": {
+  "n_pairs": 3,
+  "sig_rl": 3,
+  "sig_sft": 0,
+  "pooled": 7.825186743903572,
+  "pooled_ci": [
+   6.513268323140667,
+   9.103595941060876
+  ],
+  "once_n": 2,
+  "once_pooled": 6.473608884533988,
+  "once_ci": [
+   5.216257396039627,
+   7.686647252875564
+  ],
+  "cknna_gaps": [
+   0.179,
+   0.22,
+   0.084
+  ],
+  "cknna_all_batches_positive": true,
+  "cknna_max_gap": 0.22,
+  "pairs": [
+   [
+    "grpo_lr2e-6/checkpoint-25",
+    "sft_teacher7b_lr1e-4/checkpoint-44",
+    25.4,
+    26.5,
+    9.51,
+    [
+     7.98,
+     10.95
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-25",
+    "sft_teacher7b_lr1e-4/checkpoint-88",
+    25.4,
+    27.0,
+    10.53,
+    [
+     8.94,
+     12.08
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-50",
+    "sft_teacher7b_lr3e-5/checkpoint-132",
+    45.6,
+    44.1,
+    3.43,
+    [
+     2.09,
+     4.85
+    ]
+   ]
+  ]
+ },
+ "seed1": {
+  "n_pairs": 9,
+  "sig_rl": 7,
+  "sig_sft": 0,
+  "pooled": 4.231525734049601,
+  "pooled_ci": [
+   3.343191665063669,
+   5.127176251377344
+  ],
+  "once_n": 6,
+  "once_pooled": 5.119083692963218,
+  "once_ci": [
+   4.105593007839789,
+   6.1505134700205755
+  ],
+  "cknna_gaps": [
+   0.186,
+   0.034,
+   0.258,
+   0.037,
+   0.039,
+   0.037,
+   0.051,
+   0.059,
+   0.096
+  ],
+  "cknna_all_batches_positive": true,
+  "cknna_max_gap": 0.258,
+  "pairs": [
+   [
+    "grpo_lr2e-6/checkpoint-25",
+    "sft_teacher7b_lr1e-4/checkpoint-44",
+    28.2,
+    28.5,
+    9.35,
+    [
+     7.78,
+     10.89
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-25",
+    "sft_teacher7b_lr1e-5/checkpoint-44",
+    28.2,
+    27.7,
+    1.71,
+    [
+     0.72,
+     2.69
+    ]
+   ],
+   [
+    "grpo_lr5e-6/checkpoint-25",
+    "sft_teacher7b_lr1e-4/checkpoint-132",
+    34.4,
+    32.9,
+    11.26,
+    [
+     9.59,
+     12.89
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-75",
+    "sft_teacher7b_lr1e-5/checkpoint-132",
+    41.7,
+    42.1,
+    2.69,
+    [
+     1.56,
+     3.88
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-75",
+    "sft_teacher7b_lr1e-5/checkpoint-176",
+    41.7,
+    41.9,
+    3.16,
+    [
+     2.07,
+     4.3
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-75",
+    "sft_teacher7b_lr1e-5/checkpoint-88",
+    41.7,
+    41.1,
+    2.96,
+    [
+     1.84,
+     4.09
+    ]
+   ],
+   [
+    "grpo_lr1e-5/checkpoint-75",
+    "sft_teacher7b_lr3e-5/checkpoint-88",
+    43.4,
+    43.9,
+    0.63,
+    [
+     -0.63,
+     1.92
+    ]
+   ],
+   [
+    "grpo_lr1e-5/checkpoint-50",
+    "sft_teacher7b_lr3e-5/checkpoint-132",
+    46.1,
+    46.6,
+    0.77,
+    [
+     -0.65,
+     2.19
+    ]
+   ],
+   [
+    "grpo_lr2e-6/checkpoint-150",
+    "sft_teacher7b_lr3e-5/checkpoint-176",
+    48.2,
+    47.6,
+    5.54,
+    [
+     4.08,
+     7.02
+    ]
+   ]
+  ]
+ }
+}

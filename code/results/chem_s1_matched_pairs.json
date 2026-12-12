@@ -1,0 +1,145 @@
+{
+ "Fig2: SFT ckpt vs nearest-accuracy GRPO (GRPO - SFT)": {
+  "pairs": [
+   {
+    "A": "grpo_lr2e-6/checkpoint-25",
+    "B": "sft_teacher7b_lr1e-4/checkpoint-44",
+    "gsm_A": 0.25375626043405675,
+    "gsm_B": 0.2654424040066778,
+    "prior_A": 0.42370544720562847,
+    "prior_B": 0.3285724949742058,
+    "d_gsm": -1.1686143572621044,
+    "d_gsm_ci": [
+     -6.010016694490819,
+     3.83973288814691
+    ],
+    "d_prior": 9.513295223142265,
+    "d_prior_ci": [
+     7.984271888117651,
+     10.9452248482047
+    ]
+   },
+   {
+    "A": "grpo_lr2e-6/checkpoint-25",
+    "B": "sft_teacher7b_lr1e-4/checkpoint-88",
+    "gsm_A": 0.25375626043405675,
+    "gsm_B": 0.2704507512520868,
+    "prior_A": 0.42370544720562847,
+    "prior_B": 0.31842202257920105,
+    "d_gsm": -1.6694490818030039,
+    "d_gsm_ci": [
+     -6.510851419031721,
+     3.3388981636060078
+    ],
+    "d_prior": 10.528342462642742,
+    "d_prior_ci": [
+     8.944176036023022,
+     12.080486115394374
+    ]
+   },
+   {
+    "A": "grpo_lr2e-6/checkpoint-50",
+    "B": "sft_teacher7b_lr3e-5/checkpoint-132",
+    "gsm_A": 0.4557595993322204,
+    "gsm_B": 0.44073455759599334,
+    "prior_A": 0.4197892953211965,
+    "prior_B": 0.3854500698619394,
+    "d_gsm": 1.502504173622704,
+    "d_gsm_ci": [
+     -3.171953255425708,
+     6.510851419031716
+    ],
+    "d_prior": 3.433922545925711,
+    "d_prior_ci": [
+     2.0860138764718648,
+     4.851282581541783
+    ]
+   }
+  ],
+  "pooled_d_prior": 7.825186743903572,
+  "pooled_ci": [
+   6.513268323140667,
+   9.103595941060876
+  ]
+ },
+ "Fig4: 1-0 REINFORCE vs nearest-accuracy SFT (R01 - SFT)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ },
+ "Fig4: SimPO vs nearest-accuracy SFT (SimPO - SFT)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ },
+ "Q1: self-SFT vs nearest-accuracy GRPO (SELF - GRPO)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ },
+ "Q1: self-SFT vs nearest-accuracy SFT (SELF - SFT)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ },
+ "Fig9: student vs its RL teacher (RLD - teacher)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ },
+ "vs base (ckpt - base)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ },
+ "Fig2: SFT ckpt vs nearest-accuracy GRPO (GRPO - SFT, each checkpoint once)": {
+  "pairs": [
+   {
+    "A": "grpo_lr2e-6/checkpoint-25",
+    "B": "sft_teacher7b_lr1e-4/checkpoint-44",
+    "gsm_A": 0.25375626043405675,
+    "gsm_B": 0.2654424040066778,
+    "prior_A": 0.42370544720562847,
+    "prior_B": 0.3285724949742058,
+    "d_gsm": -1.1686143572621044,
+    "d_gsm_ci": [
+     -6.010016694490819,
+     3.83973288814691
+    ],
+    "d_prior": 9.513295223142265,
+    "d_prior_ci": [
+     7.984271888117651,
+     10.9452248482047
+    ]
+   },
+   {
+    "A": "grpo_lr2e-6/checkpoint-50",
+    "B": "sft_teacher7b_lr3e-5/checkpoint-132",
+    "gsm_A": 0.4557595993322204,
+    "gsm_B": 0.44073455759599334,
+    "prior_A": 0.4197892953211965,
+    "prior_B": 0.3854500698619394,
+    "d_gsm": 1.502504173622704,
+    "d_gsm_ci": [
+     -3.171953255425708,
+     6.510851419031716
+    ],
+    "d_prior": 3.433922545925711,
+    "d_prior_ci": [
+     2.0860138764718648,
+     4.851282581541783
+    ]
+   }
+  ],
+  "pooled_d_prior": 6.473608884533988,
+  "pooled_ci": [
+   5.216257396039627,
+   7.686647252875564
+  ]
+ },
+ "Fig4: 1-0 REINFORCE vs nearest-accuracy SFT (R01 - SFT, each checkpoint once)": {
+  "pairs": [],
+  "pooled_d_prior": null,
+  "pooled_ci": null
+ }
+}

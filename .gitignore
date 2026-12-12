@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Experiment outputs written by the scripts (checkpoints, raw generations)
+code/runs*/
+code/results_*/
+code/results/*/
+code/data/
+code/logs/
+wandb/
+*.pt
+*.bin
+*.safetensors
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+missfont.log
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
